@@ -145,3 +145,15 @@ test "tiered trade fee" {
   // 10 万固定万分之0.5要 5 元，阶梯 3 元，省 2 元
   assert_true(approx(@etf_premium_calc.fee_saving_tiered(100000.0, 0.00005, 0.1), 2.0))
 }
+
+///|
+test "days to breakeven and required daily return" {
+  // 需涨 70%、每天 1%：ln(1.7)/ln(1.01) 约 53.4 天，向上取 54
+  assert_eq(@etf_premium_calc.days_to_breakeven(0.70, 0.01), 54)
+  assert_eq(@etf_premium_calc.days_to_breakeven(0.70, 0.0), 0)
+  // 250 个交易日回本 70%：日均约 0.212%
+  let r = @etf_premium_calc.required_daily_return(0.70, 250)
+  assert_true(r > 0.0020 && r < 0.0023)
+  // 往返校验：按该日收益复利天数应回到 54 天量级
+  assert_true(@etf_premium_calc.days_to_breakeven(0.70, r) >= 250)
+}

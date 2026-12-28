@@ -322,3 +322,45 @@ pub fn fee_saving_tiered(
 ) -> Double {
   trade_fee(amount, flat_rate, min_fee) - trade_fee_tiered(amount, min_fee)
 }
+
+///|
+/// 按固定日收益率 daily_return 复利，回本（涨幅 gain_needed）需要的交易日数。
+/// 纯算术估算，不预测收益；日收益非正或涨幅非正时返回 0，上限 10000 天。
+pub fn days_to_breakeven(gain_needed : Double, daily_return : Double) -> Int {
+  if !is_positive(gain_needed) || !is_positive(daily_return) {
+    return 0
+  }
+  let target = 1.0 + gain_needed
+  let mut value = 1.0
+  let mut days = 0
+  while value < target && days < 10000 {
+    value = value * (1.0 + daily_return)
+    days = days + 1
+  }
+  days
+}
+
+///|
+/// 在 days 个交易日内回本（涨幅 gain_needed）所需的平均日收益率（小数），
+/// 二分求解 (1+r)^days = 1+gain_needed。参数无效返回 0.0。
+pub fn required_daily_return(gain_needed : Double, days : Int) -> Double {
+  if !is_positive(gain_needed) || days <= 0 {
+    return 0.0
+  }
+  let target = 1.0 + gain_needed
+  let mut lo = 0.0
+  let mut hi = gain_needed
+  for _ in 0..<80 {
+    let mid = (lo + hi) / 2.0
+    let mut value = 1.0
+    for _ in 0..<days {
+      value = value * (1.0 + mid)
+    }
+    if value < target {
+      lo = mid
+    } else {
+      hi = mid
+    }
+  }
+  (lo + hi) / 2.0
+}
