@@ -1,0 +1,5 @@
+import {
+  "fengahd/etf_premium_calc" @lib,
+}
+
+pkgtype(kind: "executable")
