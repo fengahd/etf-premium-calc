@@ -23,6 +23,18 @@
 | `t_trade_net_profit(amount, buy, sell, ...)` | 做 T 净收益测算（扣双边费用） |
 | `position_value(shares, price)` | 持仓市值 |
 | `format_percent(rate)` | 小数比率格式化为百分比字符串，如 `0.0834 -> "8.34%"` |
+| `iopv_premium_rate(price, iopv)` | IOPV 口径溢价率（盘中实时参考净值） |
+| `premium_gap_nav_vs_iopv(price, nav, iopv)` | 净值口径与 IOPV 口径溢价之差，净值滞后时为正 |
+| `premium_percentile(current, history)` | 当前溢价在历史序列中的百分位（0~1） |
+| `premium_median(history)` | 历史溢价中位数 |
+| `shares_for_amount(amount, price, lot)` | 整手约束下可买份额（向下取整） |
+| `leftover_cash(amount, price, lot)` | 整手买入后剩余现金 |
+| `t_trade_net_profit_lot(...)` | 整手约束下的做 T 净收益 |
+| `trade_fee_tiered(amount, min_fee)` | 阶梯费率单边费用（示例档位） |
+| `fee_saving_tiered(amount, flat_rate, min_fee)` | 阶梯费率相对固定费率省下的费用 |
+| `days_to_breakeven(gain, daily_return)` | 按固定日收益复利回本所需交易日数 |
+| `required_daily_return(gain, days)` | 指定天数内回本所需的平均日收益率 |
+| `demo_report(price, nav, account, gap)` | 参数化文本测算报告，CLI 演示复用 |
 
 所有比率均以小数表示（`0.0834` 表示 8.34%）。价格、净值、金额须为正数，
 不满足时返回 `0.0`。
@@ -104,3 +116,19 @@ etf-premium-calc/
 ## 许可证
 
 MIT
+
+## 使用场景
+
+1. **盘中看溢价**：市价与 IOPV 算实时溢价，再和历史百分位对比，
+   判断当前溢价在历史上处于什么位置。
+2. **下单前算账**：整手约束下能买多少份、剩多少现金、做 T 价差
+   至少要多少才覆盖费用。
+3. **回本规划**：缺口对应全仓/半仓所需涨幅，折算成每天需要多少
+   收益、按假设日收益要多少个交易日，把目标量化。
+4. **费用对比**：固定费率与阶梯费率在不同成交额下的差额。
+
+## 版本
+
+- v0.2.0：新增 IOPV 口径、溢价百分位/中位数、整手约束、阶梯费率、
+  回本天数估算与参数化演示报告，测试扩充至 20+ 个。
+- v0.1.0：溢价率、溢价回归、回本涨幅、做 T 成本测算与 CLI 演示。
