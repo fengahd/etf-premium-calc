@@ -110,3 +110,15 @@ test "iopv premium and nav-vs-iopv gap" {
   assert_true(gap < 0.0 && gap > -0.001)
   assert_true(approx(@etf_premium_calc.iopv_premium_rate(3.481, 0.0), 0.0))
 }
+
+///|
+test "premium percentile and median" {
+  let hist = [0.01, 0.02, 0.03, 0.05, 0.08]
+  assert_true(approx(@etf_premium_calc.premium_percentile(0.0834, hist), 1.0))
+  assert_true(approx(@etf_premium_calc.premium_percentile(0.03, hist), 0.6))
+  assert_true(approx(@etf_premium_calc.premium_percentile(0.005, hist), 0.0))
+  assert_true(approx(@etf_premium_calc.premium_percentile(0.03, []), 0.0))
+  assert_true(approx(@etf_premium_calc.premium_median(hist), 0.03))
+  assert_true(approx(@etf_premium_calc.premium_median([0.04, 0.01, 0.03, 0.02]), 0.025))
+  assert_true(approx(@etf_premium_calc.premium_median([]), 0.0))
+}

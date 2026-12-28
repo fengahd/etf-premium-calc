@@ -210,3 +210,45 @@ pub fn premium_gap_nav_vs_iopv(
   }
   premium_rate(price, nav) - iopv_premium_rate(price, iopv)
 }
+
+///|
+/// 当前溢价在历史溢价序列中的百分位（0~1）：
+/// 历史值中小于等于当前值的占比。0.9 表示比历史上 90% 的时候都高。
+/// 历史为空时返回 0.0。
+pub fn premium_percentile(current : Double, history : Array[Double]) -> Double {
+  if history.length() == 0 {
+    return 0.0
+  }
+  let mut count = 0
+  for v in history {
+    if v <= current {
+      count = count + 1
+    }
+  }
+  count.to_double() / history.length().to_double()
+}
+
+///|
+/// 历史溢价序列的中位数。空序列返回 0.0。不修改入参顺序（内部拷贝排序）。
+pub fn premium_median(history : Array[Double]) -> Double {
+  let n = history.length()
+  if n == 0 {
+    return 0.0
+  }
+  let sorted = history.copy()
+  // 插入排序，序列通常为近 N 日溢价，长度不大
+  for i in 1..<n {
+    let key = sorted[i]
+    let mut j = i - 1
+    while j >= 0 && sorted[j] > key {
+      sorted[j + 1] = sorted[j]
+      j = j - 1
+    }
+    sorted[j + 1] = key
+  }
+  if n % 2 == 1 {
+    sorted[n / 2]
+  } else {
+    (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
+  }
+}
