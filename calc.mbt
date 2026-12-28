@@ -252,3 +252,45 @@ pub fn premium_median(history : Array[Double]) -> Double {
     (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
   }
 }
+
+///|
+/// 整手约束下用 amount 元按 price 能买到的份额：
+/// A 股 ETF 通常 100 份一手，向下取整到整手。lot 为每手份额。
+pub fn shares_for_amount(amount : Double, price : Double, lot : Int) -> Int {
+  if !is_positive(amount) || !is_positive(price) || lot <= 0 {
+    return 0
+  }
+  let lots = (amount / price).to_int() / lot
+  lots * lot
+}
+
+///|
+/// 整手买入后剩余的现金（元）= amount - 份额 * 价格。
+pub fn leftover_cash(amount : Double, price : Double, lot : Int) -> Double {
+  if !is_positive(amount) || !is_positive(price) || lot <= 0 {
+    return 0.0
+  }
+  amount - shares_for_amount(amount, price, lot).to_double() * price
+}
+
+///|
+/// 整手约束下的做 T 净收益：份额按整手向下取整，
+/// 实际投入为份额*买价（不超过 amount），其余同 `t_trade_net_profit`。
+pub fn t_trade_net_profit_lot(
+  amount : Double,
+  buy_price : Double,
+  sell_price : Double,
+  fee_rate : Double,
+  min_fee : Double,
+  lot : Int,
+) -> Double {
+  let shares = shares_for_amount(amount, buy_price, lot).to_double()
+  if shares <= 0.0 || !is_positive(sell_price) {
+    return 0.0
+  }
+  let buy_amount = shares * buy_price
+  let sell_amount = shares * sell_price
+  let fees = trade_fee(buy_amount, fee_rate, min_fee) +
+    trade_fee(sell_amount, fee_rate, min_fee)
+  sell_amount - buy_amount - fees
+}

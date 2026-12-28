@@ -122,3 +122,16 @@ test "premium percentile and median" {
   assert_true(approx(@etf_premium_calc.premium_median([0.04, 0.01, 0.03, 0.02]), 0.025))
   assert_true(approx(@etf_premium_calc.premium_median([]), 0.0))
 }
+
+///|
+test "lot constraint shares, leftover and t profit" {
+  // 10000 元、价 3.481、100 份一手：可买 2800 份，花 9746.8，剩 253.2
+  assert_eq(@etf_premium_calc.shares_for_amount(10000.0, 3.481, 100), 2800)
+  assert_true(approx(@etf_premium_calc.leftover_cash(10000.0, 3.481, 100), 253.2))
+  assert_eq(@etf_premium_calc.shares_for_amount(100.0, 3.481, 100), 0)
+  // 10000 元按 3.40 整手可买 2900 份，3.481 卖：毛收益 234.9，费用约 1.0，净约 233.9
+  let p = @etf_premium_calc.t_trade_net_profit_lot(
+    10000.0, 3.40, 3.481, 0.00005, 0.1, 100,
+  )
+  assert_true(p > 233.5 && p < 234.2)
+}
