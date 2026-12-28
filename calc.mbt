@@ -364,3 +364,23 @@ pub fn required_daily_return(gain_needed : Double, days : Int) -> Double {
   }
   (lo + hi) / 2.0
 }
+
+///|
+/// 参数化演示报告：给定市价、净值、账户与缺口，生成一段文本测算。
+/// CLI 演示和后续接入都复用它，数字只作计算演示，不构成投资建议。
+pub fn demo_report(
+  price : Double,
+  nav : Double,
+  account : Double,
+  gap : Double,
+) -> String {
+  let rate = premium_rate(price, nav)
+  let drop = premium_reversion_drop(price, nav, 0.0)
+  let target = account + gap
+  "市价 \{price} 元，净值 \{nav} 元\n" +
+  "溢价率：\{format_percent(rate)}（水平：\{premium_level(rate)}）\n" +
+  "溢价回落到 0 的下跌空间：\{format_percent(drop)}（纯算术关系，非预测）\n" +
+  "账户 \{account} 元，缺口 \{gap} 元，全仓回本需涨 " +
+  "\{format_percent(breakeven_gain(account, target))}，半仓需涨 " +
+  "\{format_percent(breakeven_gain_partial(account, gap, 0.5))}"
+}

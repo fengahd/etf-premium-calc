@@ -190,3 +190,11 @@ test "premium_reversion_drop to partial target" {
   let drop = @etf_premium_calc.premium_reversion_drop(3.481, 3.2130, 0.02)
   assert_true(approx(drop, 0.0585))
 }
+
+///|
+test "demo_report contains key figures" {
+  let s = @etf_premium_calc.demo_report(3.481, 3.2130, 10000.0, 7000.0)
+  assert_true(s.contains("8.34%"))
+  assert_true(s.contains("70.00%"))
+  assert_true(s.contains("140.00%"))
+}
