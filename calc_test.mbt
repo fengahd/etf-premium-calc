@@ -100,3 +100,13 @@ test "position_value and format_percent" {
   assert_eq(@etf_premium_calc.format_percent(-0.0208), "-2.08%")
   assert_eq(@etf_premium_calc.format_percent(0.0001), "0.01%")
 }
+
+///|
+test "iopv premium and nav-vs-iopv gap" {
+  // 市价 3.481、IOPV 3.2115：IOPV 口径溢价约 8.39%
+  assert_true(approx(@etf_premium_calc.iopv_premium_rate(3.481, 3.2115), 0.0839))
+  // 净值 3.2130 口径 8.34%，与 IOPV 口径差约 -0.05 个百分点
+  let gap = @etf_premium_calc.premium_gap_nav_vs_iopv(3.481, 3.2130, 3.2115)
+  assert_true(gap < 0.0 && gap > -0.001)
+  assert_true(approx(@etf_premium_calc.iopv_premium_rate(3.481, 0.0), 0.0))
+}

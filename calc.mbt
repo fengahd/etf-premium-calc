@@ -187,3 +187,26 @@ pub fn format_percent(rate : Double) -> String {
   let frac_str = if frac_part < 10 { "0\{frac_part}" } else { "\{frac_part}" }
   "\{sign}\{int_part}.\{frac_str}%"
 }
+
+///|
+/// IOPV 口径溢价率 = (市价 - IOPV) / IOPV。
+/// 盘中 IOPV 是实时参考净值，比昨日公布净值更适合看当下溢价；
+/// 收盘后公布净值口径用 `premium_rate`。两者口径不同，不要混比。
+pub fn iopv_premium_rate(price : Double, iopv : Double) -> Double {
+  premium_rate(price, iopv)
+}
+
+///|
+/// 两种口径溢价率之差（净值口径 - IOPV 口径），小数。
+/// 差为正说明用昨日净值算出的溢价比盘中实时口径更高，
+/// 常见于底层市场休市、净值滞后时。
+pub fn premium_gap_nav_vs_iopv(
+  price : Double,
+  nav : Double,
+  iopv : Double,
+) -> Double {
+  if !is_positive(price) || !is_positive(nav) || !is_positive(iopv) {
+    return 0.0
+  }
+  premium_rate(price, nav) - iopv_premium_rate(price, iopv)
+}
