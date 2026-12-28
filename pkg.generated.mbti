@@ -1,0 +1,37 @@
+// Generated file, DON'T EDIT IT
+package "username/etf_premium_calc"
+
+// Values
+pub fn breakeven_gain(Double, Double) -> Double
+
+pub fn breakeven_gain_partial(Double, Double, Double) -> Double
+
+pub fn format_percent(Double) -> String
+
+pub fn is_positive(Double) -> Bool
+
+pub fn position_value(Double, Double) -> Double
+
+pub fn premium_level(Double) -> String
+
+pub fn premium_rate(Double, Double) -> Double
+
+pub fn premium_reversion_drop(Double, Double, Double) -> Double
+
+pub fn recovery_progress(Double, Double) -> Double
+
+pub fn t_trade_breakeven_spread(Double, Double, Double) -> Double
+
+pub fn t_trade_net_profit(Double, Double, Double, Double, Double) -> Double
+
+pub fn t_trade_round_trip_cost(Double, Double, Double) -> Double
+
+pub fn trade_fee(Double, Double, Double) -> Double
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

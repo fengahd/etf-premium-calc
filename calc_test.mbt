@@ -1,0 +1,102 @@
+///|
+fn approx(a : Double, b : Double) -> Bool {
+  let diff = a - b
+  diff < 0.0001 && diff > -0.0001
+}
+
+///|
+test "premium_rate: 513310 example price 3.481 nav 3.2130" {
+  let rate = @etf_premium_calc.premium_rate(3.481, 3.2130)
+  assert_true(approx(rate, 0.0834))
+}
+
+///|
+test "premium_rate: discount is negative" {
+  let rate = @etf_premium_calc.premium_rate(0.95, 1.0)
+  assert_true(approx(rate, -0.05))
+}
+
+///|
+test "premium_rate: invalid input returns 0" {
+  assert_true(approx(@etf_premium_calc.premium_rate(3.481, 0.0), 0.0))
+  assert_true(approx(@etf_premium_calc.premium_rate(0.0, 3.2130), 0.0))
+}
+
+///|
+test "premium_reversion_drop: premium back to zero" {
+  // 净值不变、溢价回落到 0：市价从 3.481 回到 3.2130，跌幅约 7.70%
+  let drop = @etf_premium_calc.premium_reversion_drop(3.481, 3.2130, 0.0)
+  assert_true(approx(drop, 0.0770))
+}
+
+///|
+test "premium_level buckets" {
+  assert_eq(@etf_premium_calc.premium_level(-0.01), "折价")
+  assert_eq(@etf_premium_calc.premium_level(0.01), "正常")
+  assert_eq(@etf_premium_calc.premium_level(0.03), "偏高")
+  assert_eq(@etf_premium_calc.premium_level(0.06), "高")
+  assert_eq(@etf_premium_calc.premium_level(0.0834), "极高")
+}
+
+///|
+test "breakeven_gain: 10000 to 17000 needs 70%" {
+  assert_true(approx(@etf_premium_calc.breakeven_gain(10000.0, 17000.0), 0.70))
+}
+
+///|
+test "breakeven_gain_partial: half position needs 140%" {
+  let g = @etf_premium_calc.breakeven_gain_partial(10000.0, 7000.0, 0.5)
+  assert_true(approx(g, 1.40))
+  let full = @etf_premium_calc.breakeven_gain_partial(10000.0, 7000.0, 1.0)
+  assert_true(approx(full, 0.70))
+}
+
+///|
+test "recovery_progress clamps to 0..1" {
+  assert_true(approx(@etf_premium_calc.recovery_progress(7000.0, 7000.0), 0.0))
+  assert_true(approx(@etf_premium_calc.recovery_progress(7000.0, 3500.0), 0.5))
+  assert_true(approx(@etf_premium_calc.recovery_progress(7000.0, 0.0), 1.0))
+  assert_true(approx(@etf_premium_calc.recovery_progress(7000.0, -100.0), 1.0))
+}
+
+///|
+test "trade_fee respects minimum fee" {
+  // 10000 元、费率万分之 0.5（0.00005）= 0.5 元，高于最低 0.1 元
+  assert_true(approx(@etf_premium_calc.trade_fee(10000.0, 0.00005, 0.1), 0.5))
+  // 1000 元同费率 = 0.05 元，低于最低收费，按 0.1 元收
+  assert_true(approx(@etf_premium_calc.trade_fee(1000.0, 0.00005, 0.1), 0.1))
+}
+
+///|
+test "t_trade cost and breakeven spread" {
+  let cost = @etf_premium_calc.t_trade_round_trip_cost(10000.0, 0.00005, 0.1)
+  assert_true(approx(cost, 1.0))
+  let spread = @etf_premium_calc.t_trade_breakeven_spread(10000.0, 0.00005, 0.1)
+  assert_true(approx(spread, 0.0001))
+}
+
+///|
+test "t_trade_net_profit: buy 3.40 sell 3.481 with 10000 yuan" {
+  let profit = @etf_premium_calc.t_trade_net_profit(
+    10000.0, 3.40, 3.481, 0.00005, 0.1,
+  )
+  // 毛收益约 238.24 元，费用约 1.01 元，净收益约 237.23 元
+  assert_true(profit > 237.0 && profit < 237.5)
+}
+
+///|
+test "t_trade_net_profit: flat price loses fees" {
+  let profit = @etf_premium_calc.t_trade_net_profit(
+    10000.0, 3.481, 3.481, 0.00005, 0.1,
+  )
+  assert_true(approx(profit, -1.0))
+}
+
+///|
+test "position_value and format_percent" {
+  assert_true(approx(@etf_premium_calc.position_value(2800.0, 3.481), 9746.8))
+  assert_eq(@etf_premium_calc.format_percent(0.0834), "8.34%")
+  assert_eq(@etf_premium_calc.format_percent(0.70), "70.00%")
+  assert_eq(@etf_premium_calc.format_percent(-0.0208), "-2.08%")
+  assert_eq(@etf_premium_calc.format_percent(0.0001), "0.01%")
+}
