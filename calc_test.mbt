@@ -157,3 +157,36 @@ test "days to breakeven and required daily return" {
   // 往返校验：按该日收益复利天数应回到 54 天量级
   assert_true(@etf_premium_calc.days_to_breakeven(0.70, r) >= 250)
 }
+
+///|
+test "edge cases: format_percent rounding and sign" {
+  assert_eq(@etf_premium_calc.format_percent(0.0), "0.00%")
+  assert_eq(@etf_premium_calc.format_percent(0.12345), "12.35%")
+  assert_eq(@etf_premium_calc.format_percent(-0.00004), "0.00%")
+  assert_eq(@etf_premium_calc.format_percent(1.40), "140.00%")
+}
+
+///|
+test "edge cases: invalid inputs return zero" {
+  assert_true(approx(@etf_premium_calc.breakeven_gain(0.0, 17000.0), 0.0))
+  assert_true(approx(@etf_premium_calc.breakeven_gain_partial(10000.0, 7000.0, 1.5), 0.0))
+  assert_true(approx(@etf_premium_calc.breakeven_gain_partial(10000.0, 7000.0, 0.0), 0.0))
+  assert_true(approx(@etf_premium_calc.recovery_progress(0.0, 100.0), 0.0))
+  assert_true(approx(@etf_premium_calc.trade_fee(0.0, 0.00005, 0.1), 0.0))
+  assert_true(approx(@etf_premium_calc.t_trade_breakeven_spread(0.0, 0.00005, 0.1), 0.0))
+}
+
+///|
+test "edge cases: premium level boundaries" {
+  assert_eq(@etf_premium_calc.premium_level(0.0), "正常")
+  assert_eq(@etf_premium_calc.premium_level(0.02), "偏高")
+  assert_eq(@etf_premium_calc.premium_level(0.05), "高")
+  assert_eq(@etf_premium_calc.premium_level(0.08), "极高")
+}
+
+///|
+test "premium_reversion_drop to partial target" {
+  // 溢价从 8.34% 回落到 2%：目标价 3.2130*1.02=3.27726，跌幅约 5.85%
+  let drop = @etf_premium_calc.premium_reversion_drop(3.481, 3.2130, 0.02)
+  assert_true(approx(drop, 0.0585))
+}
