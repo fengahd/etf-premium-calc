@@ -294,3 +294,31 @@ pub fn t_trade_net_profit_lot(
     trade_fee(sell_amount, fee_rate, min_fee)
   sell_amount - buy_amount - fees
 }
+
+///|
+/// 阶梯费率单边费用（示例档位，实际以券商为准）：
+/// 成交额 <= 1 万：万分之 0.5；<= 5 万：万分之 0.4；> 5 万：万分之 0.3。
+/// 仍受最低收费 min_fee 约束。
+pub fn trade_fee_tiered(amount : Double, min_fee : Double) -> Double {
+  if !is_positive(amount) {
+    return 0.0
+  }
+  let rate = if amount <= 10000.0 {
+    0.00005
+  } else if amount <= 50000.0 {
+    0.00004
+  } else {
+    0.00003
+  }
+  trade_fee(amount, rate, min_fee)
+}
+
+///|
+/// 阶梯费率相对固定费率省下的费用（元，正数表示更省）。
+pub fn fee_saving_tiered(
+  amount : Double,
+  flat_rate : Double,
+  min_fee : Double,
+) -> Double {
+  trade_fee(amount, flat_rate, min_fee) - trade_fee_tiered(amount, min_fee)
+}

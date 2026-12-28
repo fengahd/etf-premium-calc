@@ -135,3 +135,13 @@ test "lot constraint shares, leftover and t profit" {
   )
   assert_true(p > 233.5 && p < 234.2)
 }
+
+///|
+test "tiered trade fee" {
+  assert_true(approx(@etf_premium_calc.trade_fee_tiered(10000.0, 0.1), 0.5))
+  assert_true(approx(@etf_premium_calc.trade_fee_tiered(20000.0, 0.1), 0.8))
+  assert_true(approx(@etf_premium_calc.trade_fee_tiered(100000.0, 0.1), 3.0))
+  assert_true(approx(@etf_premium_calc.trade_fee_tiered(1000.0, 0.1), 0.1))
+  // 10 万固定万分之0.5要 5 元，阶梯 3 元，省 2 元
+  assert_true(approx(@etf_premium_calc.fee_saving_tiered(100000.0, 0.00005, 0.1), 2.0))
+}
